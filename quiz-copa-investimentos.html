@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Minuto Mercado: Um bate bola sobre Investimentos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --navy-950:#050d1f;
+    --navy-900:#0a1830;
+    --navy-800:#0f2242;
+    --navy-700:#16305c;
+    --gold-500:#c9a227;
+    --gold-300:#e9cd6c;
+    --line:#22345c;
+    --paper:#f4efe2;
+    --ink:#0a1830;
+    --good:#3fae6a;
+    --bad:#c85c4a;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, #14285280, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #16305c66, transparent 55%),
+      repeating-linear-gradient(0deg, transparent 0 39px, #ffffff08 39px 40px),
+      var(--navy-950);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+
+  .field-lines{
+    position:fixed; inset:0; pointer-events:none; opacity:.5; z-index:0;
+    background:
+      radial-gradient(circle at 50% 100%, transparent 0 68px, #ffffff10 68px 70px, transparent 70px),
+      linear-gradient(90deg, transparent 49.85%, #ffffff12 49.85% 50.15%, transparent 50.15%);
+  }
+
+  .app{ position:relative; z-index:1; width:100%; max-width:640px; }
+
+  .brand{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--line);
+  }
+  .brand-mark{
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand-mark .dot{
+    width:10px; height:10px; border-radius:50%;
+    background:var(--gold-500);
+    box-shadow:0 0 0 3px #c9a22722;
+  }
+  .brand-mark span{
+    font-family:'Fraunces',serif; font-weight:700; letter-spacing:.02em; font-size:15px;
+    color:var(--gold-300);
+    text-transform:uppercase;
+  }
+  .brand small{ color:#8ea1c9; font-size:12px; letter-spacing:.04em; }
+
+  .card{
+    background:linear-gradient(180deg, var(--navy-800), var(--navy-900));
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:34px 30px;
+    box-shadow:0 30px 60px -30px #000000aa, inset 0 1px 0 #ffffff0d;
+  }
+
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:900;
+    font-size:clamp(28px,5vw,38px);
+    line-height:1.08;
+    margin:0 0 10px;
+    color:var(--paper);
+  }
+  h1 em{ color:var(--gold-300); font-style:normal; }
+
+  .lede{ color:#aebde0; font-size:15.5px; line-height:1.55; margin:0 0 26px; }
+
+  label{ display:block; font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; color:#8ea1c9; margin-bottom:8px; }
+
+  input[type=text]{
+    width:100%; padding:14px 16px; border-radius:10px;
+    border:1px solid var(--line); background:var(--navy-950);
+    color:var(--paper); font-size:16px; font-family:'Inter',sans-serif;
+    outline:none; transition:border-color .15s;
+  }
+  input[type=text]:focus{ border-color:var(--gold-500); }
+
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:15px;
+    padding:14px 22px; border-radius:10px;
+    background:var(--gold-500); color:var(--navy-950);
+    transition:transform .1s, box-shadow .15s, opacity .15s;
+    letter-spacing:.01em;
+  }
+  .btn:hover{ box-shadow:0 8px 22px -8px #c9a22788; transform:translateY(-1px); }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; box-shadow:none; transform:none; }
+  .btn.ghost{
+    background:transparent; color:var(--gold-300);
+    border:1px solid var(--gold-500);
+  }
+  .btn-row{ display:flex; justify-content:flex-end; gap:12px; margin-top:26px; flex-wrap:wrap; }
+  .btn-row.split{ justify-content:space-between; }
+
+  .progress-wrap{ margin-bottom:26px; }
+  .progress-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .progress-top .step{ font-family:'Fraunces',serif; font-weight:700; font-size:14px; color:var(--gold-300); }
+  .progress-top .count{ font-size:12px; color:#8ea1c9; letter-spacing:.04em; }
+  .progress-bar{ height:4px; width:100%; background:var(--line); border-radius:2px; overflow:hidden; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--gold-500),var(--gold-300)); transition:width .3s ease; }
+
+  .q-text{
+    font-family:'Fraunces',serif; font-weight:700; font-size:clamp(20px,3.4vw,25px);
+    line-height:1.3; margin:0 0 22px; color:var(--paper);
+  }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    text-align:left; width:100%;
+    background:var(--navy-950); border:1px solid var(--line);
+    color:var(--paper); padding:14px 16px; border-radius:10px;
+    font-family:'Inter',sans-serif; font-size:15px; cursor:pointer;
+    display:flex; align-items:center; gap:12px;
+    transition:border-color .15s, background .15s;
+  }
+  .opt .letter{
+    width:26px; height:26px; border-radius:50%; flex:none;
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:#8ea1c9;
+  }
+  .opt:hover{ border-color:#3a5290; }
+  .opt.selected{ border-color:var(--gold-500); background:#c9a2271a; }
+  .opt.selected .letter{ background:var(--gold-500); color:var(--navy-950); border-color:var(--gold-500); }
+
+  .hint{ margin-top:16px; font-size:12.5px; color:#6f83ac; }
+
+  /* results */
+  .score-hero{ text-align:center; padding:6px 0 22px; }
+  .score-hero .big{
+    font-family:'Fraunces',serif; font-weight:900; font-size:64px;
+    color:var(--gold-300); line-height:1;
+  }
+  .score-hero .small{ color:#aebde0; font-size:14px; margin-top:6px; }
+
+  .review-item{ border-top:1px solid var(--line); padding:20px 0; }
+  .review-item:first-child{ border-top:none; }
+  .review-q{ font-family:'Fraunces',serif; font-weight:700; font-size:16.5px; margin:0 0 10px; color:var(--paper); }
+  .review-row{ display:flex; gap:10px; align-items:flex-start; font-size:14px; margin-bottom:6px; }
+  .badge{
+    flex:none; font-size:11px; font-weight:800; letter-spacing:.03em;
+    padding:3px 9px; border-radius:20px; margin-top:1px;
+  }
+  .badge.correct{ background:#3fae6a26; color:#6fd196; border:1px solid #3fae6a55; }
+  .badge.wrong{ background:#c85c4a26; color:#ef9382; border:1px solid #c85c4a55; }
+  .review-answer{ color:#d7e0f5; }
+  .review-your{ color:#8ea1c9; font-size:13.5px; margin-bottom:8px; }
+  .comment{
+    background:var(--navy-950); border-left:3px solid var(--gold-500);
+    padding:12px 14px; border-radius:0 8px 8px 0; margin-top:10px;
+    font-size:13.8px; line-height:1.55; color:#cdd8f0;
+  }
+  .comment b{ color:var(--gold-300); }
+
+  table.board{ width:100%; border-collapse:collapse; margin-top:8px; }
+  table.board th{
+    text-align:left; font-size:11px; letter-spacing:.05em; text-transform:uppercase;
+    color:#8ea1c9; padding:8px 10px; border-bottom:1px solid var(--line);
+  }
+  table.board td{ padding:10px 10px; border-bottom:1px solid #ffffff0a; font-size:14.5px; }
+  table.board tr.me{ background:#c9a2271a; }
+  table.board td.rank{ font-family:'Fraunces',serif; font-weight:700; color:var(--gold-300); width:34px; }
+  table.board td.score{ text-align:right; font-weight:700; color:var(--paper); }
+
+  .table-scroll{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table.answers{ width:100%; border-collapse:collapse; margin-top:8px; min-width:560px; }
+  table.answers th{
+    text-align:center; font-size:11px; letter-spacing:.03em; text-transform:uppercase;
+    color:#8ea1c9; padding:8px 6px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  table.answers th.name-col{ text-align:left; padding-left:10px; }
+  table.answers td{ padding:9px 6px; border-bottom:1px solid #ffffff0a; font-size:13.5px; text-align:center; }
+  table.answers td.name-col{ text-align:left; padding-left:10px; color:var(--paper); white-space:nowrap; }
+  table.answers tr.me{ background:#c9a2271a; }
+  table.answers .mark{ display:inline-flex; width:20px; height:20px; border-radius:50%; align-items:center; justify-content:center; font-size:11px; font-weight:800; }
+  table.answers .mark.correct{ background:#3fae6a26; color:#6fd196; }
+  table.answers .mark.wrong{ background:#c85c4a26; color:#ef9382; }
+  table.answers td.score{ font-weight:700; color:var(--gold-300); white-space:nowrap; }
+
+  .footer-note{ margin-top:22px; font-size:12px; color:#5e719c; text-align:center; }
+
+  .loader{ display:inline-block; width:14px; height:14px; border:2px solid var(--navy-950); border-top-color:transparent; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  ::selection{ background:#c9a22755; }
+</style>
+</head>
+<body>
+<div class="field-lines"></div>
+<div class="app">
+
+  <div class="brand">
+    <div class="brand-mark"><span class="dot"></span><span>Quiz Minuto Mercado</span></div>
+    <small>8 perguntas</small>
+  </div>
+
+  <div class="card" id="cardRoot"></div>
+
+  <div class="footer-note" id="footerNote"></div>
+</div>
+
+<script>
+const QUIZ_SUBTITLE = "Um bate bola sobre Investimentos";
+const QUESTIONS = [
+  {
+    q: "Qual seleção masculina de futebol tem o maior número de vitórias na história das Copas do Mundo?",
+    options: ["Alemanha", "Argentina", "Brasil", "Itália"],
+    correct: 2,
+    comment: "O Brasil lidera com <b>76 vitórias</b> em Copas do Mundo, a maior marca da história do torneio. Mas mesmo essa liderança não livrou a Seleção de vales dolorosos, como o 7 a 1 em 2014. Assim como em estratégias de investimento: mesmo os ativos e gestores com o melhor histórico atravessam ciclos de perdas — o que realmente importa é a consistência ao longo do tempo, não a ausência de quedas."
+  },
+  {
+    q: "Quantas vitórias a Seleção Brasileira masculina de futebol teve em todas as Copas do Mundo?",
+    options: ["68 vitórias", "70 vitórias", "76 vitórias", "82 vitórias"],
+    correct: 2,
+    comment: "São <b>76 vitórias</b>. Mas o Brasil está há mais de 20 anos sem ganhar o torneio — o último título foi em 2002. Isso nos lembra que, em investimentos, não adianta ancorar nossas expectativas em resultados de curto prazo: é o planejamento e o foco de longo prazo que constroem os melhores resultados."
+  },
+  {
+    q: "Quantos gols a Seleção Brasileira de futebol masculino fez na história das Copas do Mundo?",
+    options: ["210 gols", "224 gols", "237 gols", "250 gols"],
+    correct: 2,
+    comment: "O Brasil marcou <b>237 gols</b> em Copas — o maior ataque da história do torneio. Ainda assim, nenhum brasileiro é hoje o artilheiro histórico da competição. Isso mostra que o time é maior que o indivíduo: assim como uma carteira bem construída depende do conjunto de ativos trabalhando junto, e não de uma única posição de destaque."
+  },
+  {
+    q: "Qual seleção masculina de futebol tem o maior número de derrotas nas Copas do Mundo?",
+    options: ["México", "Argentina", "Alemanha", "Bulgária"],
+    correct: 0,
+    comment: "O <b>México</b> tem o maior número de derrotas da história (28). Mas só se chega a esse número disputando o torneio com frequência e competitividade — o México está entre as seleções mais presentes em Mundiais. Da mesma forma, mesmo que em determinadas janelas de análise o resultado de um portfólio seja ruim, é importante manter a competitividade e buscar, de forma tática, boas janelas de resultado dentro da estratégia de longo prazo."
+  },
+  {
+    q: "Qual seleção masculina de futebol sofreu mais gols na história das Copas do Mundo?",
+    options: ["México", "Brasil", "Alemanha", "Argentina"],
+    correct: 2,
+    comment: "A <b>Alemanha</b> é quem mais sofreu gols na história das Copas (cerca de 130). Ainda assim, segue sendo uma das seleções mais vitoriosas do torneio, com 4 títulos. Para se manter no topo, é preciso superar repetidos momentos de dificuldade, mantendo foco, resiliência e disciplina na busca por resultados vencedores."
+  },
+  {
+    q: "Quem é o maior artilheiro da história das Copas do Mundo?",
+    options: ["Lionel Messi", "Miroslav Klose", "Ronaldo Nazário", "Kylian Mbappé"],
+    correct: 0,
+    comment: "<b>Lionel Messi</b> é hoje o maior artilheiro da história das Copas, recorde alcançado durante a própria edição de 2026. Mas nem o maior artilheiro vence sozinho — ele precisou de um time inteiro para ser campeão em 2022. Ao escolher uma estratégia de investimentos, vale considerar a performance individual de um ativo em um portfólio recomendado, mas ele sozinho não fará sua carteira bater sempre os principais benchmarks."
+  },
+  {
+    q: "Quem é o maior artilheiro masculino da história dos jogos de mata-mata em Copas do Mundo?",
+    options: ["Ronaldo Nazário", "Pelé", "Leônidas da Silva", "Kylian Mbappé"],
+    correct: 3,
+    comment: "<b>Kylian Mbappé</b> se tornou, ainda na Copa de 2026, o maior artilheiro da história dos jogos eliminatórios. Nem sempre o investimento mais comentado do momento será o maior vencedor do torneio: às vezes um ativo sem tanto destaque é o que faz o portfólio apresentar mais rendimento ao longo dos anos."
+  },
+  {
+    q: "Qual o nome da bola oficial da Copa do Mundo masculina FIFA 2026?",
+    options: ["Al Rihla", "Brazuca", "Trionda", "Telstar"],
+    correct: 2,
+    comment: "A bola de 2026 se chama <b>Trionda</b>, fabricada pela adidas — parceira da FIFA desde 1970. O nome muda a cada Copa (Brazuca, Telstar, Al Rihla, Trionda...), mas a empresa por trás é sempre a mesma. Não adianta ficar mudando de estratégia de investimento se o resultado final vai continuar apresentando o mesmo rendimento."
+  }
+];
+
+const root = document.getElementById('cardRoot');
+const footerNote = document.getElementById('footerNote');
+
+let state = {
+  name: '',
+  current: 0,
+  answers: new Array(QUESTIONS.length).fill(null),
+  submitted: false
+};
+
+function letter(i){ return ['A','B','C','D'][i]; }
+
+// ---------- SCREEN: NAME ----------
+function renderName(){
+  footerNote.textContent = '';
+  root.innerHTML = `
+    <h1>Quiz Minuto Mercado</h1>
+    <p style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--gold-300);margin:-6px 0 18px;">${QUIZ_SUBTITLE}</p>
+    <p class="lede">8 perguntas sobre recordes das Copas do Mundo — cada resposta esconde um paralelo com investimentos. As respostas certas só aparecem no final, junto com os comentários. Informe seu nome para entrar no ranking (até 500 participantes).</p>
+    <p class="lede" style="margin-top:-14px;font-size:13px;color:#6f83ac;">Este link fica disponível por 48 horas a partir da primeira resposta.</p>
+    ${!backendConfigured_() ? '<p class="lede" style="margin-top:-14px;font-size:12.5px;color:#ef9382;">⚠ Backend do ranking ainda não configurado (visível só para quem está montando o quiz) — veja apps-script-backend.gs.</p>' : ''}
+    <label for="nameInput">Seu nome</label>
+    <input type="text" id="nameInput" placeholder="Ex.: Mateus Henrique" autocomplete="off" />
+    <div class="btn-row">
+      <button class="btn" id="startBtn" disabled>Começar quiz →</button>
+    </div>
+    <div class="btn-row split" style="margin-top:10px;">
+      <button class="btn ghost" id="answerKeyBtn">Ver gabarito completo</button>
+      <button class="btn ghost" id="publicBoardBtn">Ver ranking →</button>
+      <button class="btn ghost" id="publicAnswersBtnHome">Respostas de todos</button>
+    </div>
+  `;
+  const input = document.getElementById('nameInput');
+  const startBtn = document.getElementById('startBtn');
+  input.addEventListener('input', () => {
+    startBtn.disabled = input.value.trim().length === 0;
+  });
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && input.value.trim().length > 0) go();
+  });
+  startBtn.addEventListener('click', go);
+  document.getElementById('answerKeyBtn').addEventListener('click', renderAnswerKey);
+  document.getElementById('publicBoardBtn').addEventListener('click', renderLeaderboard);
+  document.getElementById('publicAnswersBtnHome').addEventListener('click', renderPublicAnswers);
+  function go(){
+    state.name = input.value.trim();
+    state.current = 0;
+    renderQuestion();
+  }
+  setTimeout(()=>input.focus(), 50);
+}
+
+// ---------- SCREEN: GABARITO PÚBLICO (sem precisar responder) ----------
+function renderAnswerKey(){
+  footerNote.textContent = '';
+  const html = QUESTIONS.map((q,i)=>`
+    <div class="review-item">
+      <p class="review-q">${i+1}. ${q.q}</p>
+      <p class="review-answer"><b>Resposta correta:</b> ${letter(q.correct)} — ${q.options[q.correct]}</p>
+      <div class="comment">${q.comment}</div>
+    </div>
+  `).join('');
+  root.innerHTML = `
+    <h1 style="font-size:26px;">Gabarito completo</h1>
+    <p class="lede">Todas as respostas certas e os comentários do Quiz Minuto Mercado, disponíveis para qualquer participante — mesmo sem responder.</p>
+    ${html}
+    <div class="btn-row split" style="margin-top:24px;">
+      <button class="btn ghost" id="backHomeBtn">← Voltar</button>
+      <button class="btn" id="toBoardBtn">Ver ranking →</button>
+    </div>
+  `;
+  document.getElementById('backHomeBtn').addEventListener('click', renderName);
+  document.getElementById('toBoardBtn').addEventListener('click', renderLeaderboard);
+}
+
+// ---------- SCREEN: QUESTION ----------
+function renderQuestion(){
+  footerNote.textContent = `Participante: ${state.name}`;
+  const idx = state.current;
+  const q = QUESTIONS[idx];
+  const selected = state.answers[idx];
+  const pct = Math.round(((idx) / QUESTIONS.length) * 100);
+
+  root.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="step">Pergunta ${idx+1} de ${QUESTIONS.length}</span>
+        <span class="count">${pct}% concluído</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <p class="q-text">${q.q}</p>
+    <div class="options">
+      ${q.options.map((opt,i)=>`
+        <button class="opt ${selected===i?'selected':''}" data-i="${i}">
+          <span class="letter">${letter(i)}</span><span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="btn-row split">
+      <button class="btn ghost" id="backBtn" ${idx===0?'disabled':''}>← Voltar</button>
+      <button class="btn" id="nextBtn" ${selected===null?'disabled':''}>
+        ${idx === QUESTIONS.length-1 ? 'Ver resultado →' : 'Próxima →'}
+      </button>
+    </div>
+    <p class="hint">As respostas corretas e os comentários só aparecem depois da última pergunta.</p>
+  `;
+
+  root.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.answers[idx] = parseInt(btn.dataset.i, 10);
+      renderQuestion();
+    });
+  });
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    if(idx>0){ state.current--; renderQuestion(); }
+  });
+  document.getElementById('nextBtn').addEventListener('click', ()=>{
+    if(state.answers[idx]===null) return;
+    if(idx === QUESTIONS.length-1){
+      finishQuiz();
+    } else {
+      state.current++;
+      renderQuestion();
+    }
+  });
+}
+
+// ---------- SCORE + SUBMIT ----------
+function computeScore(){
+  return state.answers.reduce((acc,a,i)=> acc + (a===QUESTIONS[i].correct?1:0), 0);
+}
+
+async function finishQuiz(){
+  footerNote.textContent = '';
+  root.innerHTML = `
+    <div style="text-align:center; padding:40px 0;">
+      <span class="loader"></span>
+      <p style="margin-top:16px;color:#aebde0;font-size:14px;">Calculando resultado e atualizando o ranking...</p>
+    </div>
+  `;
+  const avail = await getAvailability();
+  if(avail.full){
+    renderClosed('O quiz atingiu o número máximo de participantes enquanto você respondia. Seu resultado não pôde ser registrado no ranking, mas você pode conferir o gabarito abaixo.', reviewOnlyHtml());
+    return;
+  }
+  if(!avail.open){
+    renderClosed('O período de 48 horas deste link se encerrou enquanto você respondia. Seu resultado não pôde ser registrado no ranking, mas você pode conferir o gabarito abaixo.', reviewOnlyHtml());
+    return;
+  }
+
+  const score = computeScore();
+  state.submitted = true;
+
+  try{
+    const result = await submitToLeaderboard(state.name, score, QUESTIONS.length, state.answers);
+    if(result && result.ok === false){
+      if(result.error === 'full'){
+        renderClosed('O quiz atingiu o número máximo de participantes no exato momento em que você respondia. Seu resultado não pôde ser registrado no ranking, mas você pode conferir o gabarito abaixo.', reviewOnlyHtml());
+        return;
+      }
+      if(result.error === 'closed'){
+        renderClosed('O período de 48 horas deste link se encerrou enquanto você respondia. Seu resultado não pôde ser registrado no ranking, mas você pode conferir o gabarito abaixo.', reviewOnlyHtml());
+        return;
+      }
+    }
+  }catch(e){
+    console.error('Falha ao salvar no ranking:', e);
+    if(e && e.message === 'not_configured'){
+      renderResults(score, true);
+      return;
+    }
+  }
+  renderResults(score);
+}
+
+function reviewOnlyHtml(){
+  const html = QUESTIONS.map((q,i)=>{
+    const your = state.answers[i];
+    const isCorrect = your === q.correct;
+    return `
+      <div class="review-item">
+        <p class="review-q">${i+1}. ${q.q}</p>
+        <div class="review-row">
+          <span class="badge ${isCorrect?'correct':'wrong'}">${isCorrect?'Você acertou':'Você errou'}</span>
+        </div>
+        <p class="review-your">Sua resposta: ${letter(your)} — ${q.options[your]}</p>
+        <p class="review-answer"><b>Resposta correta:</b> ${letter(q.correct)} — ${q.options[q.correct]}</p>
+        <div class="comment">${q.comment}</div>
+      </div>
+    `;
+  }).join('');
+  return `<div style="margin-top:10px;">${html}</div>`;
+}
+
+// ---------- BACKEND EXTERNO (Google Apps Script) — sem exigir conta Claude ----------
+// 1. Siga as instruções do arquivo apps-script-backend.gs para publicar seu Web App.
+// 2. Cole a URL que termina em "/exec" abaixo, entre as aspas.
+const APPS_SCRIPT_URL = "COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT";
+
+function backendConfigured_(){
+  return APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes('COLE_AQUI');
+}
+
+function encodeAnswers_(answersArr){
+  return answersArr.map(a => (a === null || a === undefined) ? -1 : a).join(',');
+}
+
+function decodeAnswers_(str){
+  return (str || '').toString().split(',').filter(v=>v!=='').map(v=>{
+    const n = parseInt(v,10);
+    return n === -1 ? null : n;
+  });
+}
+
+async function apiList_(){
+  if(!backendConfigured_()) throw new Error('not_configured');
+  const res = await fetch(`${APPS_SCRIPT_URL}?action=list`);
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || 'unknown');
+  return {
+    startTs: data.startTs,
+    entries: (data.entries || []).map(e => ({
+      name: e.name,
+      score: e.score,
+      total: e.total,
+      answers: decodeAnswers_(e.answers),
+      ts: e.ts
+    }))
+  };
+}
+
+async function apiSubmit_(name, score, total, answersArr){
+  if(!backendConfigured_()) throw new Error('not_configured');
+  const url = `${APPS_SCRIPT_URL}?action=submit`
+    + `&name=${encodeURIComponent(name)}`
+    + `&score=${encodeURIComponent(score)}`
+    + `&total=${encodeURIComponent(total)}`
+    + `&answers=${encodeURIComponent(encodeAnswers_(answersArr))}`;
+  const res = await fetch(url);
+  return await res.json();
+}
+
+async function submitToLeaderboard(name, score, total, userAnswers){
+  return await apiSubmit_(name, score, total, userAnswers);
+}
+
+async function fetchLeaderboard(){
+  try{
+    const { entries } = await apiList_();
+    return entries;
+  }catch(e){
+    return [];
+  }
+}
+
+// ---------- SCREEN: RESULTS ----------
+function renderResults(score, notConfigured){
+  footerNote.textContent = `Participante: ${state.name}`;
+  const total = QUESTIONS.length;
+
+  const warning = notConfigured ? `
+    <div class="comment" style="border-left-color:#c85c4a;margin-bottom:20px;">
+      O ranking ainda não está conectado a um backend (veja o arquivo <code>apps-script-backend.gs</code>). Seu resultado abaixo é só seu — ainda não entrou em nenhum ranking compartilhado.
+    </div>
+  ` : '';
+
+  const reviewHtml = QUESTIONS.map((q,i)=>{
+    const your = state.answers[i];
+    const isCorrect = your === q.correct;
+    return `
+      <div class="review-item">
+        <p class="review-q">${i+1}. ${q.q}</p>
+        <div class="review-row">
+          <span class="badge ${isCorrect?'correct':'wrong'}">${isCorrect?'Você acertou':'Você errou'}</span>
+        </div>
+        <p class="review-your">Sua resposta: ${letter(your)} — ${q.options[your]}</p>
+        <p class="review-answer"><b>Resposta correta:</b> ${letter(q.correct)} — ${q.options[q.correct]}</p>
+        <div class="comment">${q.comment}</div>
+      </div>
+    `;
+  }).join('');
+
+  root.innerHTML = `
+    <div class="score-hero">
+      <div class="big">${score}/${total}</div>
+      <div class="small">respostas certas — ${state.name}</div>
+    </div>
+    ${warning}
+    ${reviewHtml}
+    <div class="btn-row split" style="margin-top:8px;">
+      <button class="btn ghost" id="boardBtn">Ver ranking →</button>
+      <button class="btn ghost" id="publicAnswersBtnResult">Respostas de todos</button>
+    </div>
+  `;
+  document.getElementById('boardBtn').addEventListener('click', renderLeaderboard);
+  document.getElementById('publicAnswersBtnResult').addEventListener('click', renderPublicAnswers);
+}
+
+// ---------- SCREEN: LEADERBOARD ----------
+async function renderLeaderboard(){
+  root.innerHTML = `
+    <div style="text-align:center; padding:40px 0;">
+      <span class="loader"></span>
+      <p style="margin-top:16px;color:#aebde0;font-size:14px;">Carregando ranking...</p>
+    </div>
+  `;
+
+  if(!backendConfigured_()){
+    root.innerHTML = `
+      <h1 style="font-size:24px;">Ranking ainda não configurado</h1>
+      <p class="lede">O backend externo (Google Apps Script) ainda não foi conectado a este quiz. Siga as instruções do arquivo <code>apps-script-backend.gs</code> e cole a URL na constante <code>APPS_SCRIPT_URL</code> do HTML.</p>
+      <div class="btn-row"><button class="btn ghost" id="backHomeBtn2">← Voltar</button></div>
+    `;
+    document.getElementById('backHomeBtn2').addEventListener('click', renderName);
+    return;
+  }
+
+  const list = await fetchLeaderboard();
+
+  const rows = list.map((e,i)=>`
+    <tr class="${e.name.trim().toLowerCase()===state.name.trim().toLowerCase() ? 'me' : ''}">
+      <td class="rank">${i+1}</td>
+      <td>${e.name}</td>
+      <td class="score">${e.score}/${e.total}</td>
+    </tr>
+  `).join('');
+
+  root.innerHTML = `
+    <h1 style="font-size:26px;">Ranking do quiz</h1>
+    <p class="lede">${list.length} de 500 participantes já responderam. Atualize esta tela para ver novas entradas conforme o grupo for concluindo.</p>
+    <table class="board">
+      <thead><tr><th>#</th><th>Participante</th><th style="text-align:right;">Acertos</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="3" style="color:#8ea1c9;padding:14px 10px;">Nenhum resultado ainda.</td></tr>'}</tbody>
+    </table>
+    <div class="btn-row split" style="margin-top:24px;">
+      <button class="btn ghost" id="reviewBtn">← Ver meu resultado</button>
+      <button class="btn ghost" id="answerKeyBtnBoard">Ver gabarito</button>
+      <button class="btn ghost" id="publicAnswersBtn">Respostas de todos</button>
+      <button class="btn ghost" id="refreshBtn">Atualizar ranking ↻</button>
+      <button class="btn" id="downloadPdfBtnBoard">Baixar PDF ↓</button>
+    </div>
+  `;
+  document.getElementById('reviewBtn').addEventListener('click', ()=>renderResults(computeScore()));
+  document.getElementById('answerKeyBtnBoard').addEventListener('click', renderAnswerKey);
+  document.getElementById('publicAnswersBtn').addEventListener('click', renderPublicAnswers);
+  document.getElementById('refreshBtn').addEventListener('click', renderLeaderboard);
+  document.getElementById('downloadPdfBtnBoard').addEventListener('click', (e)=>generateAnswersPDF(e.currentTarget));
+}
+
+// ---------- AVAILABILITY WINDOW (48h a partir da primeira resposta, controlado pelo backend) ----------
+const WINDOW_MS = 48 * 60 * 60 * 1000; // 2 dias (referência local; a regra de verdade vive no Apps Script)
+const MAX_PARTICIPANTS = 500;
+
+async function getAvailability(){
+  if(!backendConfigured_()){
+    return { open: true, full: false, participants: 0, notConfigured: true };
+  }
+  try{
+    const { startTs, entries } = await apiList_();
+    const full = entries.length >= MAX_PARTICIPANTS;
+    const expired = startTs ? (Date.now() > startTs + WINDOW_MS) : false;
+    return { open: !expired && !full, expiresAt: startTs ? startTs + WINDOW_MS : null, full, participants: entries.length };
+  }catch(e){
+    return { open: true, full: false, participants: 0, notConfigured: true };
+  }
+}
+
+function renderClosed(reason, extra){
+  footerNote.textContent = '';
+  root.innerHTML = `
+    <h1>Quiz Minuto Mercado</h1>
+    <p style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--gold-300);margin:-6px 0 18px;">${QUIZ_SUBTITLE}</p>
+    <p class="lede">${reason}</p>
+    ${extra || ''}
+    <div class="btn-row split" style="margin-top:8px;">
+      <button class="btn ghost" id="answerKeyBtnClosed">Ver gabarito completo</button>
+      <button class="btn ghost" id="boardBtnClosed">Ver ranking →</button>
+      <button class="btn ghost" id="publicAnswersBtnClosed">Respostas de todos</button>
+    </div>
+  `;
+  const akBtn = document.getElementById('answerKeyBtnClosed');
+  if(akBtn) akBtn.addEventListener('click', renderAnswerKey);
+  const btn = document.getElementById('boardBtnClosed');
+  if(btn) btn.addEventListener('click', renderLeaderboard);
+  const paBtn = document.getElementById('publicAnswersBtnClosed');
+  if(paBtn) paBtn.addEventListener('click', renderPublicAnswers);
+}
+
+async function init(){
+  root.innerHTML = `
+    <div style="text-align:center; padding:40px 0;">
+      <span class="loader"></span>
+      <p style="margin-top:16px;color:#aebde0;font-size:14px;">Carregando quiz...</p>
+    </div>
+  `;
+  const avail = await getAvailability();
+  if(avail.full){
+    renderClosed('Este quiz já atingiu o número máximo de participantes e não está mais recebendo novas respostas.');
+    return;
+  }
+  if(!avail.open){
+    renderClosed('O link deste quiz ficou disponível por 48 horas e esse período já foi encerrado. Novas respostas não estão mais sendo aceitas.');
+    return;
+  }
+  renderName();
+}
+
+// ---------- GERAÇÃO DE PDF COM TODAS AS RESPOSTAS ----------
+async function generateAnswersPDF(btn){
+  const originalLabel = btn ? btn.textContent : null;
+  if(btn){ btn.disabled = true; btn.innerHTML = '<span class="loader" style="border-color:#0a1830;border-top-color:transparent;"></span> Gerando PDF...'; }
+
+  try{
+    const list = await fetchLeaderboard();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape' });
+
+    doc.setFontSize(16);
+    doc.setTextColor(10, 24, 48);
+    doc.text('Quiz Minuto Mercado — Respostas de todos os participantes', 14, 16);
+
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    const now = new Date();
+    doc.text(`Gerado em ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')} · ${list.length} participante(s)`, 14, 22);
+
+    const head = [['Participante', ...QUESTIONS.map((_,i)=>`Q${i+1}`), 'Pontos']];
+    const body = list.map(e=>{
+      const cells = QUESTIONS.map((q,i)=>{
+        const a = (e.answers && e.answers[i] !== undefined && e.answers[i] !== null) ? e.answers[i] : null;
+        if(a === null) return '—';
+        return letter(a) + (a === q.correct ? ' ✓' : ' ✗');
+      });
+      return [e.name, ...cells, `${e.score}/${e.total}`];
+    });
+
+    doc.autoTable({
+      startY: 28,
+      head,
+      body,
+      styles: { fontSize: 9, cellPadding: 3 },
+      headStyles: { fillColor: [10, 24, 48], textColor: [233, 205, 108] },
+      alternateRowStyles: { fillColor: [245, 245, 245] },
+      didParseCell: (data) => {
+        if(data.section === 'body' && data.column.index > 0 && data.column.index <= QUESTIONS.length){
+          const txt = data.cell.raw;
+          if(typeof txt === 'string' && txt.includes('✓')) data.cell.styles.textColor = [40, 130, 80];
+          if(typeof txt === 'string' && txt.includes('✗')) data.cell.styles.textColor = [180, 60, 45];
+        }
+      }
+    });
+
+    let finalY = doc.lastAutoTable.finalY + 12;
+    doc.setFontSize(13);
+    doc.setTextColor(10, 24, 48);
+    doc.text('Gabarito e comentários', 14, finalY);
+    finalY += 8;
+
+    doc.setFontSize(10);
+    QUESTIONS.forEach((q,i)=>{
+      if(finalY > 180){ doc.addPage('landscape'); finalY = 16; }
+      doc.setFont(undefined, 'bold');
+      doc.setTextColor(10, 24, 48);
+      const qLines = doc.splitTextToSize(`${i+1}. ${q.q}`, 260);
+      doc.text(qLines, 14, finalY);
+      finalY += qLines.length * 5 + 1;
+
+      doc.setFont(undefined, 'normal');
+      doc.setTextColor(40, 130, 80);
+      doc.text(`Resposta correta: ${letter(q.correct)} — ${q.options[q.correct]}`, 14, finalY);
+      finalY += 6;
+
+      doc.setTextColor(80);
+      const plainComment = q.comment.replace(/<\/?b>/g, '');
+      const cLines = doc.splitTextToSize(plainComment, 260);
+      doc.text(cLines, 14, finalY);
+      finalY += cLines.length * 5 + 8;
+    });
+
+    doc.save('quiz-minuto-mercado-respostas.pdf');
+  }catch(e){
+    console.error('Erro ao gerar PDF:', e);
+    alert('Não foi possível gerar o PDF agora. Tente novamente em alguns segundos.');
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = originalLabel; }
+  }
+}
+
+// ---------- SCREEN: RESPOSTAS DE TODOS (público) ----------
+async function renderPublicAnswers(){
+  root.innerHTML = `
+    <div style="text-align:center; padding:40px 0;">
+      <span class="loader"></span>
+      <p style="margin-top:16px;color:#aebde0;font-size:14px;">Carregando respostas de todos...</p>
+    </div>
+  `;
+
+  if(!backendConfigured_()){
+    root.innerHTML = `
+      <h1 style="font-size:24px;">Respostas ainda não configuradas</h1>
+      <p class="lede">O backend externo (Google Apps Script) ainda não foi conectado a este quiz. Siga as instruções do arquivo <code>apps-script-backend.gs</code> e cole a URL na constante <code>APPS_SCRIPT_URL</code> do HTML.</p>
+      <div class="btn-row"><button class="btn ghost" id="backHomeBtn3">← Voltar</button></div>
+    `;
+    document.getElementById('backHomeBtn3').addEventListener('click', renderName);
+    return;
+  }
+
+  const list = await fetchLeaderboard();
+
+  const rows = list.map(e=>{
+    const cells = QUESTIONS.map((q,i)=>{
+      const a = (e.answers && e.answers[i] !== undefined) ? e.answers[i] : null;
+      if(a === null) return `<td>—</td>`;
+      const ok = a === q.correct;
+      return `<td><span class="mark ${ok?'correct':'wrong'}">${letter(a)}</span></td>`;
+    }).join('');
+    const isMe = e.name.trim().toLowerCase() === state.name.trim().toLowerCase();
+    return `
+      <tr class="${isMe ? 'me' : ''}">
+        <td class="name-col">${e.name}</td>
+        ${cells}
+        <td class="score">${e.score}/${e.total}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const headerCols = QUESTIONS.map((_,i)=>`<th>Q${i+1}</th>`).join('');
+
+  root.innerHTML = `
+    <h1 style="font-size:26px;">Respostas de todos</h1>
+    <p class="lede">Resultado individual de todos os participantes que já responderam o Quiz Minuto Mercado. A letra mostra a alternativa marcada por cada pessoa em cada pergunta — verde quando acertou, vermelho quando errou.</p>
+    <div class="table-scroll">
+      <table class="answers">
+        <thead><tr><th class="name-col">Participante</th>${headerCols}<th>Pontos</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="10" style="color:#8ea1c9;padding:14px 10px;">Nenhuma resposta registrada ainda.</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div class="btn-row split" style="margin-top:24px;">
+      <button class="btn ghost" id="backBoardBtn">← Ver ranking</button>
+      <button class="btn ghost" id="refreshAnswersBtn">Atualizar ↻</button>
+      <button class="btn" id="downloadPdfBtn">Baixar PDF ↓</button>
+    </div>
+  `;
+  document.getElementById('backBoardBtn').addEventListener('click', renderLeaderboard);
+  document.getElementById('refreshAnswersBtn').addEventListener('click', renderPublicAnswers);
+  document.getElementById('downloadPdfBtn').addEventListener('click', (e)=>generateAnswersPDF(e.currentTarget));
+}
+
+init();
+</script>
+</body>
+</html>
